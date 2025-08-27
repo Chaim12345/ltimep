@@ -32,7 +32,8 @@ $size = floor(100 / $numberofColumns);
 <?php $tpl->displaySubmodule('tickets-ticketHeader') ?>
 
 <!-- Include custom fields table CSS -->
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/components/custom-fields-table.css">
+<!-- Temporarily disabled to debug 500 error -->
+<!-- <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/components/custom-fields-table.css"> -->
 
 <div class="maincontent">
 
@@ -62,8 +63,8 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
 
                     <div id="tableButtons" style="display:inline-block"></div>
                     
-                    <!-- Columns Menu for Custom Fields -->
-                    <div class="dropdown" style="display:inline-block; margin-left: 10px;">
+                    <!-- Columns Menu for Custom Fields - Temporarily disabled to debug 500 error -->
+                    <!-- <div class="dropdown" style="display:inline-block; margin-left: 10px;">
                         <button class="btn btn-default dropdown-toggle" type="button" id="columnsMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="fa fa-columns"></i> Columns
                         </button>
@@ -76,7 +77,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                             </li>
                             <li class="dropdown-item">
                                 <label class="checkbox-inline">
-                                    <input type="checkbox" class="column-toggle" data-column="title-col" checked> <?= $tpl->__('label.title') ?>
+                                    <input type="checkbox" class="column-toggle" data-column="title-col" checked> <?= $tpl->__('label.todo_status') ?>
                                 </label>
                             </li>
                             <li class="dropdown-item">
@@ -111,7 +112,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                             </li>
                             <li class="dropdown-item">
                                 <label class="checkbox-inline">
-                                    <input type="checkbox" class="checkbox-inline" data-column="tags-col" checked> <?= $tpl->__('label.tags') ?>
+                                    <input type="checkbox" class="column-toggle" data-column="tags-col" checked> <?= $tpl->__('label.tags') ?>
                                 </label>
                             </li>
                             <li class="dropdown-item">
@@ -146,7 +147,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </ul>
-                    </div>
+                    </div> -->
 
                     <?php $tpl->dispatchTplEvent('filters.beforeRighthandSectionClose'); ?>
 
@@ -215,7 +216,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                         <th class="booked-hours-col"><?= $tpl->__('label.booked_hours'); ?></th>
                         <?php if (isset($customFields) && count($customFields) > 0): ?>
                             <?php foreach ($customFields as $field): ?>
-                                <th class="custom-field-<?= $field->id ?> custom-field-header" style="min-width: 120px;"><?= $tpl->escape($field->label); ?></th>
+                                <!-- <th class="custom-field-<?= $field->id ?> custom-field-header" style="min-width: 120px;"><?= $tpl->escape($field->label); ?></th> -->
                             <?php endforeach; ?>
                         <?php endif; ?>
                         <th class="no-sort"></th>
@@ -462,7 +463,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                         $fieldValue = $row['customFields'][$field->id];
                                     }
                                     ?>
-                                    <td class="custom-field-<?= $field->id ?> custom-field-cell" data-order="<?= $tpl->escape($fieldValue) ?>">
+                                    <!-- <td class="custom-field-<?= $field->id ?> custom-field-cell" data-order="<?= $tpl->escape($fieldValue) ?>">
                                         <?php if ($field->type === 'select' && !empty($field->options)): ?>
                                             <?php
                                             $options = json_decode($field->options, true);
@@ -474,14 +475,14 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                             <span class="custom-field-value"><?= $tpl->escape($displayValue) ?></span>
                                         <?php elseif ($field->type === 'checkbox'): ?>
                                             <span class="custom-field-value">
-                                                <i class="fa fa-<?= $fieldValue ? 'check-square' : 'square-o' ?>" style="color: <?= $fieldValue ? '#48bb78' : '#a0aec0' ?>;"></i>
+                                                <i class="fa fa-<?= $fieldValue ? 'check-square' : 'square-o' ?>" style="color: <?= $tpl->escape($fieldValue) ? '#48bb78' : '#a0aec0' ?>;"></i>
                                             </span>
                                         <?php elseif ($field->type === 'date'): ?>
                                             <span class="custom-field-value"><?= $fieldValue ? date($tpl->__('language.dateformat'), strtotime($fieldValue)) : '' ?></span>
                                         <?php else: ?>
                                             <span class="custom-field-value"><?= $tpl->escape($fieldValue) ?></span>
                                         <?php endif; ?>
-                                    </td>
+                                    </td> -->
                                 <?php endforeach; ?>
                             <?php endif; ?>
                             <td>
@@ -500,7 +501,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                 <?php $tpl->dispatchTplEvent('allTicketsTable.afterBody', ['tickets' => $allTickets]); ?>
                     <tfoot align="right">
                         <tr>
-                            <td colspan="<?= 13 + (isset($customFields) ? count($customFields) : 0) ?>"></td>
+                            <td colspan="13"></td>
                         </tr>
                     </tfoot>
 
@@ -541,14 +542,15 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
 
         leantime.ticketsController.initTicketsTable("<?= $searchCriteria['groupBy'] ?>");
 
-        // Initialize columns menu functionality
-        initColumnsMenu();
+        // Initialize columns menu functionality - temporarily disabled
+        // initColumnsMenu();
 
         <?php $tpl->dispatchTplEvent('scripts.beforeClose'); ?>
 
     });
 
-    // Columns menu functionality
+    // Columns menu functionality - temporarily disabled
+    /*
     function initColumnsMenu() {
         // Handle column toggle checkboxes
         jQuery('.column-toggle').on('change', function() {
@@ -598,5 +600,6 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
             });
         }
     }
+    */
 
 </script>

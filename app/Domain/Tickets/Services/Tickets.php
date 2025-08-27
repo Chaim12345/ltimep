@@ -590,8 +590,8 @@ class Tickets
             $searchCriteria['orderBy'] ?? 'date'
         );
 
-        // Enhance tickets with custom fields data
-        $tickets = $this->enhanceTicketsWithCustomFields($tickets);
+        // Temporarily disable custom fields enhancement to debug 500 error
+        // $tickets = $this->enhanceTicketsWithCustomFields($tickets);
 
         if (
             $searchCriteria['groupBy'] == null
