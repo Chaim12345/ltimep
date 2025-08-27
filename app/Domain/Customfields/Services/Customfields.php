@@ -102,6 +102,71 @@ class Customfields
         return $results;
     }
 
+    /**
+     * Add an existing field to an entity
+     */
+    public function addFieldToEntity(string $entityType, int $entityId, int $fieldId, $defaultValue = ''): bool
+    {
+        try {
+            // Check if field already exists for this entity
+            $checkSql = "SELECT id FROM zp_custom_field_values 
+                        WHERE field_id = :field_id 
+                        AND entity_id = :entity_id 
+                        AND entity_type = :entity_type";
+            
+            $checkStmn = $this->db->database->prepare($checkSql);
+            $checkStmn->bindValue(':field_id', $fieldId, PDO::PARAM_INT);
+            $checkStmn->bindValue(':entity_id', $entityId, PDO::PARAM_INT);
+            $checkStmn->bindValue(':entity_type', $entityType, PDO::PARAM_STR);
+            $checkStmn->execute();
+            
+            if ($checkStmn->fetch()) {
+                return false; // Field already exists
+            }
+            
+            // Insert new field value
+            $sql = "INSERT INTO zp_custom_field_values 
+                   (field_id, entity_id, entity_type, value, created_at, updated_at)
+                   VALUES (:field_id, :entity_id, :entity_type, :value, NOW(), NOW())";
+            
+            $stmn = $this->db->database->prepare($sql);
+            $stmn->bindValue(':field_id', $fieldId, PDO::PARAM_INT);
+            $stmn->bindValue(':entity_id', $entityId, PDO::PARAM_INT);
+            $stmn->bindValue(':entity_type', $entityType, PDO::PARAM_STR);
+            $stmn->bindValue(':value', $defaultValue);
+            $stmn->execute();
+            
+            return true;
+        } catch (\Exception $e) {
+            error_log("Error adding field to entity: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Remove a field from an entity
+     */
+    public function removeFieldFromEntity(string $entityType, int $entityId, int $fieldId): bool
+    {
+        try {
+            $sql = "DELETE FROM zp_custom_field_values 
+                   WHERE field_id = :field_id 
+                   AND entity_id = :entity_id 
+                   AND entity_type = :entity_type";
+            
+            $stmn = $this->db->database->prepare($sql);
+            $stmn->bindValue(':field_id', $fieldId, PDO::PARAM_INT);
+            $stmn->bindValue(':entity_id', $entityId, PDO::PARAM_INT);
+            $stmn->bindValue(':entity_type', $entityType, PDO::PARAM_STR);
+            $stmn->execute();
+            
+            return true;
+        } catch (\Exception $e) {
+            error_log("Error removing field from entity: " . $e->getMessage());
+            return false;
+        }
+    }
+
     public function saveFieldValues($entityType, $entityId, $values)
     {
         foreach ($values as $fieldId => $value) {
@@ -184,5 +249,88 @@ class Customfields
         $stmn->execute();
 
         return (int) $this->db->database->lastInsertId();
+    }
+
+    /**
+     * Get all custom fields for management interface
+     */
+    public function getAllFields(string $status = 'active'): array
+    {
+        $sql = "SELECT * FROM zp_custom_fields 
+                WHERE status = :status
+                ORDER BY entity_type ASC, sort_order ASC, label ASC";
+
+        $stmn = $this->db->database->prepare($sql);
+        $stmn->bindValue(':status', $status, PDO::PARAM_STR);
+        $stmn->execute();
+
+        $results = $stmn->fetchAll();
+        $stmn->closeCursor();
+
+        $fields = [];
+        foreach ($results as $row) {
+            $fields[] = new CustomField($row);
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Update field definition
+     */
+    public function updateField(int $fieldId, array $data): bool
+    {
+        try {
+            $sql = "UPDATE zp_custom_fields 
+                   SET label = :label, description = :description, field_type = :field_type, 
+                       required = :required, sort_order = :sort_order, status = :status,
+                       options = :options, default_value = :default_value, placeholder = :placeholder,
+                       validation_rules = :validation_rules, updated_at = NOW()
+                   WHERE id = :id";
+
+            $stmn = $this->db->database->prepare($sql);
+            $stmn->bindValue(':id', $fieldId, PDO::PARAM_INT);
+            $stmn->bindValue(':label', $data['label']);
+            $stmn->bindValue(':description', $data['description'] ?? null);
+            $stmn->bindValue(':field_type', $data['field_type']);
+            $stmn->bindValue(':required', $data['required'] ?? 0, PDO::PARAM_INT);
+            $stmn->bindValue(':sort_order', $data['sort_order'] ?? 0, PDO::PARAM_INT);
+            $stmn->bindValue(':status', $data['status'] ?? 'active');
+            $stmn->bindValue(':options', isset($data['options']) ? json_encode($data['options']) : null);
+            $stmn->bindValue(':default_value', $data['default_value'] ?? null);
+            $stmn->bindValue(':placeholder', $data['placeholder'] ?? null);
+            $stmn->bindValue(':validation_rules', isset($data['validation_rules']) ? json_encode($data['validation_rules']) : null);
+            $stmn->execute();
+
+            return true;
+        } catch (\Exception $e) {
+            error_log("Error updating field: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Delete field and all its values
+     */
+    public function deleteField(int $fieldId): bool
+    {
+        try {
+            // First delete all values for this field
+            $deleteValuesSql = "DELETE FROM zp_custom_field_values WHERE field_id = :field_id";
+            $deleteValuesStmn = $this->db->database->prepare($deleteValuesSql);
+            $deleteValuesStmn->bindValue(':field_id', $fieldId, PDO::PARAM_INT);
+            $deleteValuesStmn->execute();
+
+            // Then delete the field definition
+            $deleteFieldSql = "DELETE FROM zp_custom_fields WHERE id = :id";
+            $deleteFieldStmn = $this->db->database->prepare($deleteFieldSql);
+            $deleteFieldStmn->bindValue(':id', $fieldId, PDO::PARAM_INT);
+            $deleteFieldStmn->execute();
+
+            return true;
+        } catch (\Exception $e) {
+            error_log("Error deleting field: " . $e->getMessage());
+            return false;
+        }
     }
 }
