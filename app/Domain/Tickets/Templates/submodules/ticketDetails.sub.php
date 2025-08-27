@@ -132,7 +132,7 @@ $ticketTypes = $tpl->get('ticketTypes');
                 </div>
                 <input type="hidden" name="acceptanceCriteria" value=""/>
                 
-                <!-- Custom Fields Section -->
+                <!-- Custom Fields Section - Integrated Design -->
                 <?php 
                 // Custom Fields Section
                 $customFieldsService = app()->make(\Leantime\Domain\Customfields\Services\Customfields::class);
@@ -140,216 +140,235 @@ $ticketTypes = $tpl->get('ticketTypes');
                 $fieldValues = $customFieldsService->getFieldValues('ticket', $ticket->id);
                 $availableFields = $customFieldsService->getAvailableFieldsForEntity('ticket', $ticket->id);
 
-                // Always show custom fields section with modern design
-                echo '<div class="custom-fields-section" style="margin-top: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">';
-                echo '<div style="background: white; border-radius: 11px; padding: 20px;">';
+                // Integrated custom fields section that feels native to the app
+                echo '<div class="custom-fields-integrated" style="margin-top: 25px; border-top: 1px solid #e2e8f0; padding-top: 20px;">';
+                
+                // Header with integrated design
                 echo '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">';
                 echo '<div>';
-                echo '<h4 style="margin: 0; color: #2d3748; font-size: 18px; font-weight: 700; letter-spacing: -0.5px;">Custom Fields</h4>';
-                echo '<p style="margin: 0; color: #718096; font-size: 13px; margin-top: 4px;">Add custom data to track anything</p>';
+                echo '<h4 style="margin: 0; color: #1a202c; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;">';
+                echo '<i class="fa fa-layer-group" style="color: #667eea; font-size: 14px;"></i>';
+                echo 'Custom Fields';
+                echo '</h4>';
+                echo '<p style="margin: 4px 0 0 0; color: #718096; font-size: 13px;">Track additional information</p>';
                 echo '</div>';
                 
-                echo '<div style="display: flex; gap: 10px;">';
+                // Inline add button - Monday.com style
+                echo '<div class="inline-actions" style="display: flex; gap: 8px;">';
                 
                 // Add Existing Field Button (only show if there are available fields)
                 if (!empty($availableFields)) {
-                    echo '<button type="button" class="add-existing-field-btn" onclick="showAddExistingFieldInterface()" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 4px 8px rgba(0,0,0,0.2)\';" onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 4px rgba(0,0,0,0.1)\';">';
-                    echo '<i class="fa fa-plus-circle" style="margin-right: 6px;"></i>Add Existing';
+                    echo '<button type="button" class="btn btn-sm btn-outline-primary" onclick="showInlineFieldSelector()" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; border: 1px solid #cbd5e0; background: white; color: #4a5568; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor=\'#667eea\'; this.style.color=\'#667eea\';" onmouseout="this.style.borderColor=\'#cbd5e0\'; this.style.color=\'#4a5568\';">';
+                    echo '<i class="fa fa-plus-circle" style="font-size: 12px;"></i>';
+                    echo 'Add Field';
                     echo '</button>';
                 }
                 
-                // Beautiful add field button with hover effect
-                echo '<button type="button" class="add-field-btn" onclick="showAddFieldInterface()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 4px 8px rgba(0,0,0,0.2)\';" onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 4px rgba(0,0,0,0.1)\';">';
-                echo '<i class="fa fa-plus" style="margin-right: 6px;"></i>Add New';
+                // Create New Field Button
+                echo '<button type="button" class="btn btn-sm btn-primary" onclick="showInlineFieldCreator()" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background=\'#5a67d8\';" onmouseout="this.style.background=\'#667eea\';">';
+                echo '<i class="fa fa-plus" style="font-size: 12px;"></i>';
+                echo 'Create New';
                 echo '</button>';
                 echo '</div>';
                 echo '</div>';
 
-                // Add Existing Field Interface
+                // Inline Field Selector (Monday.com style dropdown)
                 if (!empty($availableFields)) {
-                    echo '<div id="addExistingFieldInterface" style="display: none; background: linear-gradient(to right, #f0fff4, #e6fffa); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #9ae6b4; position: relative;">';
-                    echo '<button type="button" onclick="cancelAddExistingField()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #68d391; font-size: 20px; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;" onmouseover="this.style.background=\'#f0fff4\'; this.style.color=\'#38a169\';" onmouseout="this.style.background=\'none\'; this.style.color=\'#68d391\';">';
+                    echo '<div id="inlineFieldSelector" class="inline-field-selector" style="display: none; position: absolute; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); padding: 16px; min-width: 300px; z-index: 1000; margin-top: 8px;">';
+                    echo '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">';
+                    echo '<h6 style="margin: 0; color: #2d3748; font-size: 14px; font-weight: 600;">Add Existing Field</h6>';
+                    echo '<button type="button" onclick="hideInlineFieldSelector()" style="background: none; border: none; color: #a0aec0; cursor: pointer; padding: 4px; border-radius: 4px;" onmouseover="this.style.background=\'#f7fafc\'; this.style.color=\'#4a5568\';" onmouseout="this.style.background=\'none\'; this.style.color=\'#a0aec0\';">';
                     echo '<i class="fa fa-times"></i>';
                     echo '</button>';
+                    echo '</div>';
                     
-                    echo '<h5 style="color: #2f855a; font-size: 16px; font-weight: 600; margin-bottom: 16px;">Add Existing Custom Fields</h5>';
-                    echo '<p style="color: #4a5568; font-size: 14px; margin-bottom: 16px;">Select from available custom fields to add to this ticket:</p>';
+                    echo '<div class="field-search" style="margin-bottom: 16px;">';
+                    echo '<input type="text" id="fieldSearch" placeholder="Search fields..." style="width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px;" onkeyup="filterAvailableFields()">';
+                    echo '</div>';
                     
-                    echo '<div class="available-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 20px;">';
+                    echo '<div class="available-fields-list" style="max-height: 200px; overflow-y: auto;">';
                     foreach ($availableFields as $field) {
                         $fieldId = is_array($field) ? $field['id'] : $field->id;
                         $fieldLabel = is_array($field) ? $field['label'] : $field->label;
                         $fieldType = is_array($field) ? $field['field_type'] : $field->field_type;
                         $fieldDesc = is_array($field) ? ($field['description'] ?? '') : ($field->description ?? '');
                         
-                        echo '<div class="available-field-item" style="background: white; border: 1px solid #c6f6d5; border-radius: 8px; padding: 16px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor=\'#68d391\'; this.style.boxShadow=\'0 2px 8px rgba(0,0,0,0.1)\';" onmouseout="this.style.borderColor=\'#c6f6d5\'; this.style.boxShadow=\'none\';" onclick="selectExistingField(' . $fieldId . ')">';
+                        echo '<div class="field-option" data-field-id="' . $fieldId . '" data-field-label="' . htmlspecialchars($fieldLabel) . '" data-field-type="' . $fieldType . '" style="padding: 12px; border: 1px solid #f7fafc; border-radius: 6px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor=\'#cbd5e0\'; this.style.background=\'#f7fafc\';" onmouseout="this.style.borderColor=\'#f7fafc\'; this.style.background=\'white\';" onclick="addExistingField(' . $fieldId . ', \'' . htmlspecialchars($fieldLabel) . '\', \'' . $fieldType . '\')">';
                         echo '<div style="display: flex; align-items: center; gap: 12px;">';
-                        echo '<input type="checkbox" id="field_' . $fieldId . '" name="addExistingFields[]" value="' . $fieldId . '" style="margin: 0;">';
+                        echo '<div style="width: 32px; height: 32px; background: #f7fafc; border-radius: 6px; display: flex; align-items: center; justify-content: center;">';
+                        echo '<i class="fa ' . getFieldTypeIcon($fieldType) . '" style="color: #667eea; font-size: 14px;"></i>';
+                        echo '</div>';
                         echo '<div style="flex: 1;">';
-                        echo '<div style="font-weight: 600; color: #2d3748; margin-bottom: 4px;">' . htmlspecialchars($fieldLabel) . '</div>';
-                        echo '<div style="font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px;">' . ucfirst($fieldType) . '</div>';
+                        echo '<div style="font-weight: 500; color: #2d3748; margin-bottom: 2px;">' . htmlspecialchars($fieldLabel) . '</div>';
+                        echo '<div style="font-size: 12px; color: #718096; text-transform: capitalize;">' . $fieldType . '</div>';
                         if ($fieldDesc) {
-                            echo '<div style="font-size: 12px; color: #a0aec0; margin-top: 4px;">' . htmlspecialchars($fieldDesc) . '</div>';
+                            echo '<div style="font-size: 11px; color: #a0aec0; margin-top: 2px;">' . htmlspecialchars($fieldDesc) . '</div>';
                         }
+                        echo '</div>';
+                        echo '<div style="color: #a0aec0; font-size: 12px;">';
+                        echo '<i class="fa fa-plus"></i>';
                         echo '</div>';
                         echo '</div>';
                         echo '</div>';
                     }
                     echo '</div>';
                     
-                    echo '<div style="text-align: right;">';
-                    echo '<button type="button" onclick="addSelectedExistingFields()" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.transform=\'scale(1.05)\';" onmouseout="this.style.transform=\'scale(1)\';">';
-                    echo '<i class="fa fa-check" style="margin-right: 6px;"></i>Add Selected Fields';
+                    echo '<div style="border-top: 1px solid #e2e8f0; padding-top: 16px; text-align: center;">';
+                    echo '<button type="button" onclick="showInlineFieldCreator()" style="background: none; border: none; color: #667eea; font-size: 13px; cursor: pointer; text-decoration: underline;">';
+                    echo 'Create new custom field instead';
                     echo '</button>';
                     echo '</div>';
                     echo '</div>';
                 }
-                
-                // Beautiful new field interface with animations
-                echo '<div id="newFieldInterface" style="display: none; background: linear-gradient(to right, #f7fafc, #edf2f7); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e2e8f0; position: relative;">';
-                
-                // Close button
-                echo '<button type="button" onclick="cancelNewField()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #a0aec0; font-size: 20px; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;" onmouseover="this.style.background=\'#f7fafc\'; this.style.color=\'#4a5568\';" onmouseout="this.style.background=\'none\'; this.style.color=\'#a0aec0\';">';
+
+                // Inline Field Creator (Monday.com style)
+                echo '<div id="inlineFieldCreator" class="inline-field-creator" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px;">';
+                echo '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">';
+                echo '<h6 style="margin: 0; color: #2d3748; font-size: 14px; font-weight: 600;">Create New Custom Field</h6>';
+                echo '<button type="button" onclick="hideInlineFieldCreator()" style="background: none; border: none; color: #a0aec0; cursor: pointer; padding: 4px; border-radius: 4px;" onmouseover="this.style.background=\'#f7fafc\'; this.style.color=\'#4a5568\';" onmouseout="this.style.background=\'none\'; this.style.color=\'#a0aec0\';">';
                 echo '<i class="fa fa-times"></i>';
                 echo '</button>';
-                
-                echo '<div class="row">';
-                
-                // Step 1: Field Type Selection with icons
-                echo '<div class="col-md-12 mb-3">';
-                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">Step 1: Choose Field Type</label>';
-                echo '<div class="field-type-selector" style="display: flex; gap: 10px; flex-wrap: wrap;">';
-                
-                $fieldTypes = [
-                    'text' => ['icon' => 'fa-font', 'label' => 'Text', 'color' => '#4299e1'],
-                    'number' => ['icon' => 'fa-hashtag', 'label' => 'Number', 'color' => '#48bb78'],
-                    'select' => ['icon' => 'fa-list', 'label' => 'Select', 'color' => '#ed8936'],
-                    'date' => ['icon' => 'fa-calendar', 'label' => 'Date', 'color' => '#9f7aea'],
-                    'textarea' => ['icon' => 'fa-align-left', 'label' => 'Long Text', 'color' => '#38b2ac'],
-                    'email' => ['icon' => 'fa-envelope', 'label' => 'Email', 'color' => '#f56565'],
-                    'url' => ['icon' => 'fa-link', 'label' => 'URL', 'color' => '#3182ce'],
-                    'checkbox' => ['icon' => 'fa-check-square', 'label' => 'Checkbox', 'color' => '#68d391']
-                ];
-                
-                foreach ($fieldTypes as $value => $type) {
-                    echo '<div class="field-type-option" data-type="' . $value . '" onclick="selectFieldType(\'' . $value . '\')" style="background: white; border: 2px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor=\'' . $type['color'] . '\'; this.style.transform=\'scale(1.05)\';" onmouseout="if(!this.classList.contains(\'selected\')) { this.style.borderColor=\'#e2e8f0\'; this.style.transform=\'scale(1)\'; }">';
-                    echo '<i class="fa ' . $type['icon'] . '" style="color: ' . $type['color'] . '; font-size: 16px;"></i>';
-                    echo '<span style="font-size: 14px; font-weight: 500; color: #2d3748;">' . $type['label'] . '</span>';
-                    echo '</div>';
-                }
-                
-                echo '</div>';
-                echo '<input type="hidden" id="newFieldType" value="text">';
                 echo '</div>';
                 
-                // Step 2: Field Details
-                echo '<div class="col-md-12">';
-                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">Step 2: Field Details</label>';
-                echo '<div class="row">';
+                echo '<div class="field-creator-form" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end;">';
                 
-                // Field Name
-                echo '<div class="col-md-4">';
-                echo '<div class="form-group" style="margin-bottom: 0;">';
-                echo '<label style="font-size: 13px; color: #4a5568; margin-bottom: 6px; display: block;">Field Name *</label>';
-                echo '<input type="text" id="newFieldLabel" placeholder="e.g., Department, Priority, Status" class="form-control" style="border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; padding: 8px 12px; transition: all 0.2s;" onfocus="this.style.borderColor=\'#667eea\'; this.style.boxShadow=\'0 0 0 3px rgba(102, 126, 234, 0.1)\';" onblur="this.style.borderColor=\'#cbd5e0\'; this.style.boxShadow=\'none\';">';
-                echo '</div>';
+                // Field Label
+                echo '<div>';
+                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 500; margin-bottom: 6px; display: block;">Field Name</label>';
+                echo '<input type="text" id="newFieldLabel" placeholder="e.g., Priority, Department" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">';
                 echo '</div>';
                 
-                // Field Value
-                echo '<div class="col-md-6">';
-                echo '<div class="form-group" style="margin-bottom: 0;">';
-                echo '<label style="font-size: 13px; color: #4a5568; margin-bottom: 6px; display: block;">Initial Value</label>';
-                echo '<input type="text" id="newFieldValue" placeholder="Enter initial value (optional)" class="form-control" style="border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; padding: 8px 12px; transition: all 0.2s;" onfocus="this.style.borderColor=\'#667eea\'; this.style.boxShadow=\'0 0 0 3px rgba(102, 126, 234, 0.1)\';" onblur="this.style.borderColor=\'#cbd5e0\'; this.style.boxShadow=\'none\';">';
-                echo '<select id="newFieldSelectValue" class="form-control" style="display: none; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; padding: 8px 12px;">';
-                echo '<option value="">-- Select --</option>';
+                // Field Type
+                echo '<div>';
+                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 500; margin-bottom: 6px; display: block;">Type</label>';
+                echo '<select id="newFieldType" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">';
+                echo '<option value="text">Text</option>';
+                echo '<option value="number">Number</option>';
+                echo '<option value="select">Select</option>';
+                echo '<option value="date">Date</option>';
+                echo '<option value="textarea">Long Text</option>';
+                echo '<option value="email">Email</option>';
+                echo '<option value="url">URL</option>';
+                echo '<option value="checkbox">Checkbox</option>';
                 echo '</select>';
-                echo '<textarea id="newFieldTextareaValue" placeholder="Enter text (optional)" class="form-control" style="display: none; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; padding: 8px 12px; min-height: 80px; resize: vertical;"></textarea>';
-                echo '<div id="selectOptionsContainer" style="display: none;">';
-                echo '<input type="text" id="selectOptions" placeholder="Enter options separated by commas (e.g., Low, Medium, High)" class="form-control" style="border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; padding: 8px 12px;">';
-                echo '</div>';
-                echo '</div>';
                 echo '</div>';
                 
-                // Action Buttons
-                echo '<div class="col-md-2">';
-                echo '<div style="margin-top: 24px; display: flex; gap: 8px;">';
-                echo '<button type="button" class="btn" onclick="saveNewField()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.transform=\'scale(1.05)\';" onmouseout="this.style.transform=\'scale(1)\';">';
-                echo '<i class="fa fa-check" style="margin-right: 4px;"></i>Add';
+                // Field Value (conditional based on type)
+                echo '<div id="fieldValueContainer">';
+                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 500; margin-bottom: 6px; display: block;">Initial Value</label>';
+                echo '<input type="text" id="newFieldValue" placeholder="Enter value (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">';
+                echo '</div>';
+                
+                // Create Button
+                echo '<div>';
+                echo '<button type="button" onclick="createInlineField()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background=\'#5a67d8\';" onmouseout="this.style.background=\'#667eea\';">';
+                echo 'Create Field';
                 echo '</button>';
                 echo '</div>';
                 echo '</div>';
                 
-                echo '</div>';
+                // Options container for select fields
+                echo '<div id="selectOptionsContainer" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0;">';
+                echo '<label style="font-size: 12px; color: #4a5568; font-weight: 500; margin-bottom: 6px; display: block;">Options (comma-separated)</label>';
+                echo '<input type="text" id="selectOptions" placeholder="Low, Medium, High" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">';
                 echo '</div>';
                 
                 echo '</div>';
-                
+
+                // Display existing custom fields in a clean, integrated way
                 if (!empty($entityFields)) {
+                    echo '<div class="existing-fields" style="margin-top: 20px;">';
                     foreach ($entityFields as $field) {
-                        // Handle both object and array formats (getFieldsByEntity returns arrays)
                         $fieldId = is_array($field) ? $field['id'] : $field->id;
                         $fieldName = 'customFields[' . $fieldId . ']';
-                        // Use the value from the field array if it exists, otherwise get from fieldValues
                         $fieldValue = is_array($field) && isset($field['value']) ? $field['value'] : ($fieldValues[$fieldId] ?? (is_array($field) ? ($field['default_value'] ?? '') : ($field->default_value ?? '')));
-                        ?>
-                        <div class="form-group custom-field-row" data-field-id="<?= $fieldId ?>" style="display: flex; align-items: center; margin-bottom: 12px; padding: 14px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; transition: all 0.2s;" onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'; this.style.borderColor='#cbd5e0';" onmouseout="this.style.boxShadow='none'; this.style.borderColor='#e2e8f0';">
-                            <label style="min-width: 160px; margin: 0; font-size: 14px; color: #4a5568; font-weight: 500;"><?= $tpl->escape(is_array($field) ? $field['label'] : $field->label) ?></label>
-                            <div style="flex: 1; margin-left: 20px;">
-                                <?php 
-                                $field_type = is_array($field) ? $field['field_type'] : $field->field_type;
-                                $placeholder = is_array($field) ? ($field['placeholder'] ?? '') : ($field->placeholder ?? '');
-                                $required = is_array($field) ? ($field['required'] ?? false) : ($field->required ?? false);
-                                $options = is_array($field) ? ($field['options'] ?? []) : ($field->options ?? []);
-                                
-                                if ($field_type === 'text' || $field_type === 'email' || $field_type === 'url' || $field_type === 'number') { ?>
-                                    <input type="<?= $field_type ?>" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" placeholder="<?= $tpl->escape($placeholder) ?>" <?= $required ? 'required' : '' ?> class="form-control" />
-                                <?php } elseif ($field_type === 'textarea') { ?>
-                                    <textarea name="<?= $fieldName ?>" placeholder="<?= $tpl->escape($placeholder) ?>" <?= $required ? 'required' : '' ?> class="form-control"><?= $tpl->escape($fieldValue) ?></textarea>
-                                <?php } elseif ($field_type === 'select' || $field_type === 'radio') { 
-                                    // Handle options that might be JSON string
-                                    if (is_string($options)) {
-                                        $options = json_decode($options, true) ?: [];
-                                    }
-                                    ?>
-                                    <select name="<?= $fieldName ?>" <?= $required ? 'required' : '' ?> class="form-control">
-                                        <option value="">-- Select --</option>
-                                        <?php foreach ($options as $option) { ?>
-                                            <option value="<?= $tpl->escape($option) ?>" <?= ($fieldValue == $option) ? 'selected' : '' ?>><?= $tpl->escape($option) ?></option>
-                                        <?php } ?>
-                                    </select>
-                                <?php } elseif ($field_type === 'checkbox') { 
-                                    // Handle options that might be JSON string
-                                    if (is_string($options)) {
-                                        $options = json_decode($options, true) ?: [];
-                                    }
-                                    ?>
-                                    <?php foreach ($options as $option) { ?>
-                                        <input type="checkbox" name="<?= $fieldName ?>[]" value="<?= $tpl->escape($option) ?>" <?= (is_array($fieldValue) && in_array($option, $fieldValue)) ? 'checked' : '' ?> /> <?= $tpl->escape($option) ?><br />
-                                    <?php } ?>
-                                <?php } elseif ($field_type === 'date') { ?>
-                                    <input type="date" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" <?= $required ? 'required' : '' ?> class="form-control" />
-                                <?php } elseif ($field_type === 'datetime') { ?>
-                                    <input type="datetime-local" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" <?= $required ? 'required' : '' ?> class="form-control" />
-                                <?php } ?>
-                            </div>
-                            <button type="button" class="btn-remove-field" onclick="removeField('<?= $fieldId ?>')" style="margin-left: 12px; background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s;" title="Remove field" onmouseover="this.style.background='#fc8181'; this.style.color='white';" onmouseout="this.style.background='#fff5f5'; this.style.color='#c53030';">
-                                <i class="fa fa-trash"></i>
-                            </button>
-                        </div>
-                        <?php
+                        $fieldType = is_array($field) ? $field['field_type'] : $field->field_type;
+                        $fieldLabel = is_array($field) ? $field['label'] : $field->label;
+                        $placeholder = is_array($field) ? ($field['placeholder'] ?? '') : ($field->placeholder ?? '');
+                        $required = is_array($field) ? ($field['required'] ?? false) : ($field->required ?? false);
+                        $options = is_array($field) ? ($field['options'] ?? []) : ($field->options ?? []);
+                        
+                        echo '<div class="field-row" data-field-id="' . $fieldId . '" style="display: flex; align-items: center; padding: 16px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; transition: all 0.2s;" onmouseover="this.style.boxShadow=\'0 2px 8px rgba(0,0,0,0.08)\';" onmouseout="this.style.boxShadow=\'none\';">';
+                        
+                        // Field icon and label
+                        echo '<div style="display: flex; align-items: center; gap: 12px; min-width: 200px;">';
+                        echo '<div style="width: 32px; height: 32px; background: #f7fafc; border-radius: 6px; display: flex; align-items: center; justify-content: center;">';
+                        echo '<i class="fa ' . getFieldTypeIcon($fieldType) . '" style="color: #667eea; font-size: 14px;"></i>';
+                        echo '</div>';
+                        echo '<div>';
+                        echo '<div style="font-weight: 500; color: #2d3748; font-size: 14px;">' . htmlspecialchars($fieldLabel) . '</div>';
+                        echo '<div style="font-size: 11px; color: #718096; text-transform: capitalize;">' . $fieldType . '</div>';
+                        echo '</div>';
+                        echo '</div>';
+                        
+                        // Field input
+                        echo '<div style="flex: 1; margin-left: 20px;">';
+                        if ($fieldType === 'text' || $fieldType === 'email' || $fieldType === 'url' || $fieldType === 'number') {
+                            echo '<input type="' . $fieldType . '" name="' . $fieldName . '" value="' . htmlspecialchars($fieldValue) . '" placeholder="' . htmlspecialchars($placeholder) . '" ' . ($required ? 'required' : '') . ' class="form-control" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%;" />';
+                        } elseif ($fieldType === 'textarea') {
+                            echo '<textarea name="' . $fieldName . '" placeholder="' . htmlspecialchars($placeholder) . '" ' . ($required ? 'required' : '') . ' class="form-control" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%; min-height: 60px; resize: vertical;">' . htmlspecialchars($fieldValue) . '</textarea>';
+                        } elseif ($fieldType === 'select' || $fieldType === 'radio') {
+                            if (is_string($options)) {
+                                $options = json_decode($options, true) ?: [];
+                            }
+                            echo '<select name="' . $fieldName . '" ' . ($required ? 'required' : '') . ' class="form-control" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%;">';
+                            echo '<option value="">-- Select --</option>';
+                            foreach ($options as $option) {
+                                echo '<option value="' . htmlspecialchars($option) . '" ' . ($fieldValue == $option ? 'selected' : '') . '>' . htmlspecialchars($option) . '</option>';
+                            }
+                            echo '</select>';
+                        } elseif ($fieldType === 'checkbox') {
+                            if (is_string($options)) {
+                                $options = json_decode($options, true) ?: [];
+                            }
+                            foreach ($options as $option) {
+                                echo '<label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">';
+                                echo '<input type="checkbox" name="' . $fieldName . '[]" value="' . htmlspecialchars($option) . '" ' . (is_array($fieldValue) && in_array($option, $fieldValue) ? 'checked' : '') . ' style="margin: 0;" />';
+                                echo '<span style="font-size: 13px; color: #4a5568;">' . htmlspecialchars($option) . '</span>';
+                                echo '</label>';
+                            }
+                        } elseif ($fieldType === 'date') {
+                            echo '<input type="date" name="' . $fieldName . '" value="' . htmlspecialchars($fieldValue) . '" ' . ($required ? 'required' : '') . ' class="form-control" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%;" />';
+                        } elseif ($fieldType === 'datetime') {
+                            echo '<input type="datetime-local" name="' . $fieldName . '" value="' . htmlspecialchars($fieldValue) . '" ' . ($required ? 'required' : '') . ' class="form-control" style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; font-size: 13px; width: 100%;" />';
+                        }
+                        echo '</div>';
+                        
+                        // Remove button
+                        echo '<button type="button" onclick="removeField(\'' . $fieldId . '\')" style="margin-left: 16px; background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 8px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s;" title="Remove field" onmouseover="this.style.background=\'#fed7d7\';" onmouseout="this.style.background=\'#fff5f5\';">';
+                        echo '<i class="fa fa-trash"></i>';
+                        echo '</button>';
+                        echo '</div>';
                     }
+                    echo '</div>';
                 } else {
                     echo '<div class="empty-state" style="padding: 40px; text-align: center; background: #f7fafc; border-radius: 8px; border: 2px dashed #cbd5e0;">';
                     echo '<i class="fa fa-layer-group" style="font-size: 48px; color: #cbd5e0; margin-bottom: 16px; display: block;"></i>';
                     echo '<h5 style="color: #4a5568; font-size: 16px; font-weight: 600; margin-bottom: 8px;">No Custom Fields Yet</h5>';
-                    echo '<p style="color: #718096; font-size: 14px; margin-bottom: 16px;">Add custom fields to capture additional information about your tickets.</p>';
-                    echo '<button type="button" onclick="showAddFieldInterface()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">';
-                    echo '<i class="fa fa-plus" style="margin-right: 6px;"></i>Get Started';
+                    echo '<p style="color: #718096; font-size: 14px; margin-bottom: 16px;">Add custom fields to track additional information about your tickets.</p>';
+                    echo '<button type="button" onclick="showInlineFieldCreator()" style="background: #667eea; color: white; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">';
+                    echo '<i class="fa fa-plus" style="margin-right: 6px;"></i>Create Your First Field';
                     echo '</button>';
                     echo '</div>';
                 }
-                echo '</div>'; // Close white background
-                echo '</div>'; // Close custom-fields-section
+                echo '</div>'; // Close custom-fields-integrated
+
+                // Helper function for field type icons
+                function getFieldTypeIcon($fieldType) {
+                    $icons = [
+                        'text' => 'fa-font',
+                        'number' => 'fa-hashtag',
+                        'select' => 'fa-list',
+                        'date' => 'fa-calendar',
+                        'textarea' => 'fa-align-left',
+                        'email' => 'fa-envelope',
+                        'url' => 'fa-link',
+                        'checkbox' => 'fa-check-square',
+                        'radio' => 'fa-dot-circle-o',
+                        'datetime' => 'fa-calendar-plus-o'
+                    ];
+                    return $icons[$fieldType] ?? 'fa-tag';
+                }
                 ?>
 
             </div>
@@ -581,6 +600,7 @@ $ticketTypes = $tpl->get('ticketTypes');
     </div>
 </div>
 
+<link rel="stylesheet" href="<?= BASE_URL ?>/css/custom-fields.css">
 <script>
 
     jQuery(document).ready(function(){
@@ -602,109 +622,80 @@ $ticketTypes = $tpl->get('ticketTypes');
     
     function initCustomFields() {
     
-    window.showAddFieldInterface = function() {
-        jQuery('#newFieldInterface').slideDown(300);
+    window.showInlineFieldSelector = function() {
+        jQuery('#inlineFieldSelector').slideDown(300);
+        jQuery('#fieldSearch').focus();
+    }
+
+    window.showInlineFieldCreator = function() {
+        jQuery('#inlineFieldCreator').slideDown(300);
         jQuery('#newFieldLabel').focus();
-        // Select text type by default
-        selectFieldType('text');
     }
 
-    window.showAddExistingFieldInterface = function() {
-        jQuery('#addExistingFieldInterface').slideDown(300);
-        // No default selection for existing fields
+    window.hideInlineFieldSelector = function() {
+        jQuery('#inlineFieldSelector').slideUp();
     }
 
-    window.cancelAddExistingField = function() {
-        jQuery('#addExistingFieldInterface').slideUp();
+    window.hideInlineFieldCreator = function() {
+        jQuery('#inlineFieldCreator').slideUp();
     }
 
-    window.selectFieldType = function(type) {
-        // Update visual selection
-        jQuery('.field-type-option').each(function() {
-            var $this = jQuery(this);
-            if ($this.data('type') === type) {
-                $this.addClass('selected');
-                $this.css({
-                    'border-color': $this.find('i').css('color'),
-                    'background': '#f0f4ff'
-                });
+    window.filterAvailableFields = function() {
+        var searchTerm = jQuery('#fieldSearch').val().toLowerCase();
+        jQuery('.field-option').each(function() {
+            var fieldLabel = jQuery(this).data('field-label').toLowerCase();
+            if (fieldLabel.includes(searchTerm)) {
+                jQuery(this).show();
             } else {
-                $this.removeClass('selected');
-                $this.css({
-                    'border-color': '#e2e8f0',
-                    'background': 'white'
-                });
+                jQuery(this).hide();
             }
         });
-        
-        // Update hidden field
-        jQuery('#newFieldType').val(type);
-        
-        // Show/hide appropriate input fields
-        jQuery('#newFieldValue, #newFieldSelectValue, #newFieldTextareaValue, #selectOptionsContainer').hide();
-        
-        if (type === 'textarea') {
-            jQuery('#newFieldTextareaValue').show();
-        } else if (type === 'select') {
-            jQuery('#selectOptionsContainer').show();
-            jQuery('#newFieldSelectValue').show();
-        } else {
-            jQuery('#newFieldValue').show();
-            if (type === 'date') {
-                jQuery('#newFieldValue').attr('type', 'date');
-            } else if (type === 'number') {
-                jQuery('#newFieldValue').attr('type', 'number');
-            } else if (type === 'email') {
-                jQuery('#newFieldValue').attr('type', 'email');
-            } else if (type === 'url') {
-                jQuery('#newFieldValue').attr('type', 'url');
-            } else if (type === 'checkbox') {
-                jQuery('#newFieldValue').attr('type', 'checkbox');
-            } else {
-                jQuery('#newFieldValue').attr('type', 'text');
-            }
-        }
     }
-    
-    window.cancelNewField = function() {
-        jQuery('#newFieldInterface').slideUp();
-        jQuery('#newFieldLabel').val('');
-        jQuery('#newFieldValue').val('');
-        jQuery('#newFieldTextareaValue').val('');
-        jQuery('#newFieldType').val('text').trigger('change');
-    }
-    
-    window.saveNewField = function() {
-        var label = jQuery('#newFieldLabel').val().trim();
-        var type = jQuery('#newFieldType').val();
-        var value = '';
-        
-        if (!label) {
-            // Show error with animation
-            jQuery('#newFieldLabel').css('border-color', '#fc8181');
-            jQuery('#newFieldLabel').attr('placeholder', 'Field name is required');
-            setTimeout(function() {
-                jQuery('#newFieldLabel').css('border-color', '#cbd5e0');
-                jQuery('#newFieldLabel').attr('placeholder', 'e.g., Department, Priority, Status');
-            }, 2000);
-            jQuery('#newFieldLabel').focus();
-            return;
-        }
-        
-        // Get the value based on field type
-        if (type === 'textarea') {
-            value = jQuery('#newFieldTextareaValue').val();
-        } else if (type === 'select') {
-            // For select, we need to populate options first
+
+    window.addExistingField = function(fieldId, label, type) {
+        var form = jQuery('form.formModal');
+        var fieldName = 'customFields[' + fieldId + ']';
+        var fieldValue = ''; // Default value for existing fields
+
+        // Determine the value based on field type
+        if (type === 'select') {
             var options = jQuery('#selectOptions').val();
             if (options) {
                 var optionArray = options.split(',').map(function(opt) { return opt.trim(); });
-                value = jQuery('#newFieldSelectValue').val() || optionArray[0];
+                fieldValue = optionArray[0]; // Default to the first option
             }
         } else {
-            value = jQuery('#newFieldValue').val();
+            fieldValue = jQuery('#newFieldValue').val(); // Use the value from the creator form
         }
-        
+
+        // Create the field HTML
+        var fieldHtml = '<input type="hidden" name="addExistingFields[]" value="' + fieldId + '">';
+        form.append(fieldHtml);
+
+        // Trigger form submission
+        jQuery('.saveTicketBtn').click();
+    }
+
+    window.createInlineField = function() {
+        var label = jQuery('#newFieldLabel').val().trim();
+        var type = jQuery('#newFieldType').val();
+        var value = jQuery('#newFieldValue').val().trim();
+        var options = jQuery('#selectOptions').val();
+
+        if (!label) {
+            alert('Field name is required.');
+            jQuery('#newFieldLabel').focus();
+            return;
+        }
+
+        if (type === 'select' && !options) {
+            alert('Options are required for Select fields.');
+            jQuery('#selectOptions').focus();
+            return;
+        }
+
+        jQuery('#inlineFieldCreator').slideUp(300);
+
         // Create a dynamic field ID
         var fieldId = 'dynamic_' + dynamicFieldCounter++;
         
@@ -720,6 +711,12 @@ $ticketTypes = $tpl->get('ticketTypes');
         } else if (type === 'select') {
             fieldHtml += '<select name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
             fieldHtml += '<option value="">-- Select --</option>';
+            if (options) {
+                var optionArray = options.split(',').map(function(opt) { return opt.trim(); });
+                for (var i = 0; i < optionArray.length; i++) {
+                    fieldHtml += '<option value="' + escapeHtml(optionArray[i]) + '">' + escapeHtml(optionArray[i]) + '</option>';
+                }
+            }
             fieldHtml += '</select>';
         } else if (type === 'date') {
             fieldHtml += '<input type="date" name="customFields[' + fieldId + ']" value="' + escapeHtml(value) + '" class="form-control" style="font-size: 13px;">';
@@ -754,86 +751,9 @@ $ticketTypes = $tpl->get('ticketTypes');
         );
         
         // Clear and hide the interface with animation
-        jQuery('#newFieldInterface').slideUp(300, function() {
-            cancelNewField();
+        jQuery('#inlineFieldCreator').slideUp(300, function() {
+            hideInlineFieldCreator();
         });
-    }
-
-    window.selectExistingField = function(fieldId) {
-        // Get the field data from the available fields
-        var $fieldItem = jQuery('#field_' + fieldId).closest('.available-field-item');
-        var fieldLabel = $fieldItem.find('div:last-child div:first-child').text();
-        var fieldType = $fieldItem.find('div:last-child div:nth-child(2)').text().toLowerCase();
-        
-        // Create the field HTML based on the field type
-        var fieldHtml = '<div class="form-group custom-field-row" data-field-id="' + fieldId + '" style="display: flex; align-items: center; margin-bottom: 12px; padding: 14px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; transition: all 0.2s;">';
-        fieldHtml += '<label style="min-width: 160px; margin: 0; font-size: 14px; color: #4a5568; font-weight: 500;">' + escapeHtml(fieldLabel) + '</label>';
-        fieldHtml += '<div style="flex: 1; margin-left: 20px;">';
-        
-        if (fieldType === 'date') {
-            fieldHtml += '<input type="date" name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
-        } else if (fieldType === 'textarea') {
-            fieldHtml += '<textarea name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;"></textarea>';
-        } else if (fieldType === 'select') {
-            fieldHtml += '<select name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
-            fieldHtml += '<option value="">-- Select --</option>';
-            fieldHtml += '</select>';
-        } else if (fieldType === 'checkbox') {
-            fieldHtml += '<input type="checkbox" name="customFields[' + fieldId + '][]" class="form-control" style="font-size: 13px;">';
-        } else {
-            fieldHtml += '<input type="text" name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
-        }
-        
-        fieldHtml += '</div>';
-        fieldHtml += '<button type="button" class="btn-remove-field" onclick="removeField(\'' + fieldId + '\')" style="margin-left: 12px; background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s;" title="Remove field"><i class="fa fa-trash"></i></button>';
-        fieldHtml += '</div>';
-
-        // Remove the empty state if it exists
-        jQuery('.empty-state').fadeOut(200, function() {
-            jQuery(this).remove();
-        });
-
-        // Add the field before the new field interface with animation
-        var $newField = jQuery(fieldHtml);
-        jQuery('#newFieldInterface').before($newField);
-
-        // Animate the field appearance
-        $newField.css('display', 'flex').hide().fadeIn(300);
-
-        // Add hover effects
-        $newField.hover(
-            function() {
-                jQuery(this).css({'box-shadow': '0 2px 8px rgba(0,0,0,0.08)', 'border-color': '#cbd5e0'});
-            },
-            function() {
-                jQuery(this).css({'box-shadow': 'none', 'border-color': '#e2e8f0'});
-            }
-        );
-
-        // Clear and hide the interface with animation
-        jQuery('#addExistingFieldInterface').slideUp(300, function() {
-            cancelAddExistingField();
-        });
-    }
-
-    window.addSelectedExistingFields = function() {
-        var selectedFields = jQuery('#addExistingFieldInterface .available-field-item input:checked').map(function() {
-            return jQuery(this).val();
-        }).get();
-
-        if (selectedFields.length === 0) {
-            alert('Please select at least one field to add.');
-            return;
-        }
-
-        jQuery('#addExistingFieldInterface').slideUp(300);
-
-        var form = jQuery('form.formModal');
-        jQuery.each(selectedFields, function(index, fieldId) {
-            form.append('<input type="hidden" name="addExistingFields[]" value="' + fieldId + '">');
-        });
-
-        jQuery('.saveTicketBtn').click();
     }
     
     window.escapeHtml = function(text) {
@@ -868,7 +788,7 @@ $ticketTypes = $tpl->get('ticketTypes');
                     emptyMsg += '<i class="fa fa-layer-group" style="font-size: 48px; color: #cbd5e0; margin-bottom: 16px; display: block;"></i>';
                     emptyMsg += '<h5 style="color: #4a5568; font-size: 16px; font-weight: 600; margin-bottom: 8px;">No Custom Fields Yet</h5>';
                     emptyMsg += '<p style="color: #718096; font-size: 14px; margin-bottom: 16px;">Add custom fields to capture additional information about your tickets.</p>';
-                    emptyMsg += '<button type="button" onclick="showAddFieldInterface()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">';
+                    emptyMsg += '<button type="button" onclick="showInlineFieldCreator()" style="background: #667eea; color: white; border: none; padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer;">';
                     emptyMsg += '<i class="fa fa-plus" style="margin-right: 6px;"></i>Get Started';
                     emptyMsg += '</button>';
                     emptyMsg += '</div>';
@@ -892,27 +812,74 @@ $ticketTypes = $tpl->get('ticketTypes');
     // Initialize field type change handler
     jQuery('#newFieldType').change(function() {
         var type = jQuery(this).val();
-        jQuery('#newFieldValue, #newFieldSelectValue, #newFieldTextareaValue').hide();
+        var valueContainer = jQuery('#fieldValueContainer');
+        var optionsContainer = jQuery('#selectOptionsContainer');
         
-        if (type === 'textarea') {
-            jQuery('#newFieldTextareaValue').show();
-        } else if (type === 'select') {
-            jQuery('#newFieldSelectValue').show();
+        // Reset containers
+        valueContainer.find('input, textarea').remove();
+        optionsContainer.hide();
+        
+        if (type === 'select') {
+            // Show options input for select fields
+            optionsContainer.show();
+            // Create text input for initial value
+            valueContainer.html('<input type="text" id="newFieldValue" placeholder="Enter value (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+        } else if (type === 'textarea') {
+            // Create textarea for long text
+            valueContainer.html('<textarea id="newFieldValue" placeholder="Enter text (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px; min-height: 60px; resize: vertical;"></textarea>');
+        } else if (type === 'date') {
+            // Create date input
+            valueContainer.html('<input type="date" id="newFieldValue" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+        } else if (type === 'number') {
+            // Create number input
+            valueContainer.html('<input type="number" id="newFieldValue" placeholder="Enter number (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+        } else if (type === 'email') {
+            // Create email input
+            valueContainer.html('<input type="email" id="newFieldValue" placeholder="Enter email (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+        } else if (type === 'url') {
+            // Create URL input
+            valueContainer.html('<input type="url" id="newFieldValue" placeholder="Enter URL (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+        } else if (type === 'checkbox') {
+            // Create text input for checkbox options
+            valueContainer.html('<input type="text" id="newFieldValue" placeholder="Enter options separated by commas (e.g., Yes, No)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
         } else {
-            jQuery('#newFieldValue').show();
-            if (type === 'date') {
-                jQuery('#newFieldValue').attr('type', 'date');
-            } else if (type === 'number') {
-                jQuery('#newFieldValue').attr('type', 'number');
-            } else if (type === 'email') {
-                jQuery('#newFieldValue').attr('type', 'email');
-            } else if (type === 'url') {
-                jQuery('#newFieldValue').attr('type', 'url');
-            } else {
-                jQuery('#newFieldValue').attr('type', 'text');
-            }
+            // Default text input
+            valueContainer.html('<input type="text" id="newFieldValue" placeholder="Enter value (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
         }
     });
-    } // End of initCustomFields
 
+    // Position the field selector dropdown properly
+    jQuery('.inline-actions').on('click', '.btn-outline-primary', function(e) {
+        var button = jQuery(this);
+        var selector = jQuery('#inlineFieldSelector');
+        var buttonOffset = button.offset();
+        var buttonWidth = button.outerWidth();
+        
+        selector.css({
+            'position': 'absolute',
+            'top': buttonOffset.top + button.outerHeight() + 5,
+            'left': buttonOffset.left + buttonWidth - selector.outerWidth()
+        });
+    });
+
+    // Close dropdowns when clicking outside
+    jQuery(document).on('click', function(e) {
+        if (!jQuery(e.target).closest('.inline-field-selector, .inline-actions').length) {
+            jQuery('#inlineFieldSelector').slideUp();
+        }
+        if (!jQuery(e.target).closest('.inline-field-creator, .inline-actions').length) {
+            jQuery('#inlineFieldCreator').slideUp();
+        }
+    });
+
+    // Clear form when hiding creator
+    window.hideInlineFieldCreator = function() {
+        jQuery('#inlineFieldCreator').slideUp();
+        jQuery('#newFieldLabel').val('');
+        jQuery('#newFieldValue').val('');
+        jQuery('#selectOptions').val('');
+        jQuery('#selectOptionsContainer').hide();
+        // Reset to default text input
+        jQuery('#fieldValueContainer').html('<input type="text" id="newFieldValue" placeholder="Enter value (optional)" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 13px;">');
+    }
 </script>
