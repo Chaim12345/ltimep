@@ -42,13 +42,12 @@ class Customfields
     {
         $sql = "SELECT cf.*, cfv.value 
                 FROM zp_custom_fields cf
-                LEFT JOIN zp_custom_field_values cfv 
+                INNER JOIN zp_custom_field_values cfv 
                     ON cf.id = cfv.field_id 
-                    AND cfv.entity_id = :entity_id 
+                WHERE cfv.entity_id = :entity_id 
                     AND cfv.entity_type = :entity_type
-                WHERE cf.entity_type = :entity_type_cf 
+                    AND cf.entity_type = :entity_type_cf 
                     AND cf.status = 'active'
-                    AND cfv.value IS NOT NULL
                 ORDER BY cf.sort_order ASC, cf.label ASC";
 
         $stmn = $this->db->database->prepare($sql);
@@ -61,6 +60,29 @@ class Customfields
         $stmn->closeCursor();
 
         return $results;
+    }
+
+    public function getAvailableFieldsForEntity(string $entityType, int $entityId): array
+    {
+        // Get all fields for this entity type
+        $allFields = $this->getFieldsByEntityType($entityType);
+        
+        // Get fields already assigned to this entity
+        $assignedFieldIds = [];
+        $assignedFields = $this->getFieldsByEntity($entityType, $entityId);
+        foreach ($assignedFields as $field) {
+            $assignedFieldIds[] = $field['id'];
+        }
+        
+        // Return fields not yet assigned
+        $availableFields = [];
+        foreach ($allFields as $field) {
+            if (!in_array($field->id, $assignedFieldIds)) {
+                $availableFields[] = $field;
+            }
+        }
+        
+        return $availableFields;
     }
 
     public function getFieldValues(string $entityType, int $entityId): array

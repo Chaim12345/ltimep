@@ -165,6 +165,10 @@ class ShowTicket extends Controller
         $allAssignedprojects = $this->projectService->getProjectsUserHasAccessTo(session('userdata.id'), 'open');
         $this->tpl->assign('allAssignedprojects', $allAssignedprojects);
 
+        // Get available fields for dynamic dropdown
+        $availableFields = $this->customfieldsService->getAvailableFieldsForEntity('ticket', $id);
+        $this->tpl->assign('availableFields', $availableFields);
+
         $response = $this->tpl->displayPartial('tickets.showTicketModal');
         $response->headers->set('HX-Trigger', 'ticketUpdate');
 
@@ -243,7 +247,64 @@ class ShowTicket extends Controller
             
             // Save custom field values
             if ($result === true && isset($params['customFields'])) {
-                $this->customfieldsService->saveFieldValues('ticket', $id, $params['customFields']);
+                $validFields = [];
+                
+                foreach ($params['customFields'] as $fieldId => $value) {
+                    // Handle dynamic fields - create them in database first
+                    if (strpos($fieldId, 'dynamic_') === 0) {
+                        // Extract the label from the form if available
+                        $label = $params['dynamicFieldLabels'][$fieldId] ?? 'Custom Field';
+                        $fieldType = $params['dynamicFieldTypes'][$fieldId] ?? 'text';
+                        
+                        // Create the field in database
+                        $newFieldData = [
+                            'name' => str_replace(' ', '_', strtolower($label)),
+                            'label' => $label,
+                            'field_type' => $fieldType,
+                            'entity_type' => 'ticket',
+                            'required' => 0,
+                            'status' => 'active',
+                            'sort_order' => 999
+                        ];
+                        
+                        $newFieldId = $this->customfieldsService->createField($newFieldData);
+                        if ($newFieldId) {
+                            $validFields[$newFieldId] = $value;
+                        }
+                    } else {
+                        $validFields[$fieldId] = $value;
+                    }
+                }
+                
+                if (!empty($validFields)) {
+                    $this->customfieldsService->saveFieldValues('ticket', $id, $validFields);
+                }
+            }
+
+            // Handle adding new fields to this ticket
+            if ($result === true && isset($params['addFields']) && is_array($params['addFields'])) {
+                foreach ($params['addFields'] as $fieldId) {
+                    // Create empty value for the field to make it appear on the ticket
+                    $this->customfieldsService->saveFieldValues('ticket', $id, [$fieldId => '']);
+                }
+                $this->tpl->setNotification('Custom field added to ticket!', 'success');
+            }
+            
+            // Handle removing fields from this ticket
+            if ($result === true && isset($params['removeFields']) && is_array($params['removeFields'])) {
+                $db = app()->make(\Leantime\Core\Db\Db::class);
+                foreach ($params['removeFields'] as $fieldId) {
+                    // Delete the field value from database
+                    $sql = "DELETE FROM zp_custom_field_values 
+                           WHERE field_id = :field_id 
+                           AND entity_id = :entity_id 
+                           AND entity_type = :entity_type";
+                    $stmn = $db->database->prepare($sql);
+                    $stmn->bindValue(':field_id', $fieldId, \PDO::PARAM_INT);
+                    $stmn->bindValue(':entity_id', $id, \PDO::PARAM_INT);
+                    $stmn->bindValue(':entity_type', 'ticket', \PDO::PARAM_STR);
+                    $stmn->execute();
+                }
             }
 
             if ($result === true) {
