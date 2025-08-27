@@ -1,0 +1,147 @@
+/* Custom Fields Table Styling */
+
+/* Columns Menu Styling */
+#columnsMenuButton {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    color: #495057;
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+#columnsMenuButton:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+#columnsMenu {
+    min-width: 250px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+#columnsMenu .nav-header {
+    font-weight: 600;
+    color: #495057;
+    padding: 8px 16px;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 8px;
+}
+
+#columnsMenu .dropdown-item {
+    padding: 6px 16px;
+}
+
+#columnsMenu .checkbox-inline {
+    margin: 0;
+    font-weight: normal;
+    cursor: pointer;
+    display: block;
+    padding: 4px 0;
+}
+
+#columnsMenu .checkbox-inline input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+#columnsMenu .divider {
+    height: 1px;
+    background-color: #dee2e6;
+    margin: 8px 0;
+}
+
+/* Custom Field Column Styling */
+.custom-field-header {
+    background-color: #f8f9fa;
+    border-left: 2px solid #007bff;
+    font-weight: 600;
+    color: #495057;
+}
+
+.custom-field-cell {
+    background-color: #f8f9fa;
+    border-left: 2px solid #007bff;
+    vertical-align: middle;
+}
+
+.custom-field-value {
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #495057;
+}
+
+/* Custom Field Type Specific Styling */
+.custom-field-cell .fa-check-square {
+    font-size: 16px;
+}
+
+.custom-field-cell .fa-square-o {
+    font-size: 16px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    #columnsMenu {
+        min-width: 200px;
+        max-height: 300px;
+    }
+    
+    .custom-field-value {
+        max-width: 150px;
+    }
+}
+
+/* Animation for column show/hide */
+.table td,
+.table th {
+    transition: all 0.3s ease;
+}
+
+/* Hidden columns */
+.table td.hidden,
+.table th.hidden {
+    display: none !important;
+}
+
+/* Custom field column indicators */
+.custom-field-header::before {
+    content: "🔧";
+    margin-right: 6px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+/* Hover effects for custom field cells */
+.custom-field-cell:hover {
+    background-color: #e9ecef;
+}
+
+/* Custom field value formatting */
+.custom-field-value.text {
+    font-family: inherit;
+}
+
+.custom-field-value.number {
+    text-align: right;
+    font-family: monospace;
+}
+
+.custom-field-value.date {
+    color: #6c757d;
+    font-size: 12px;
+}
+
+.custom-field-value.email {
+    color: #007bff;
+}
+
+.custom-field-value.url {
+    color: #28a745;
+    text-decoration: underline;
+}

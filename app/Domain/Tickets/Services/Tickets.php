@@ -590,6 +590,9 @@ class Tickets
             $searchCriteria['orderBy'] ?? 'date'
         );
 
+        // Enhance tickets with custom fields data
+        $tickets = $this->enhanceTicketsWithCustomFields($tickets);
+
         if (
             $searchCriteria['groupBy'] == null
             || $searchCriteria['groupBy'] == ''
@@ -3166,5 +3169,44 @@ class Tickets
         }
 
         return $todo;
+    }
+
+    /**
+     * Enhance tickets with custom fields data
+     *
+     * @param array $tickets
+     * @return array
+     */
+    private function enhanceTicketsWithCustomFields(array $tickets): array
+    {
+        if (empty($tickets)) {
+            return $tickets;
+        }
+
+        // Get custom fields service
+        $customFieldsService = app()->make(\Leantime\Domain\Customfields\Services\Customfields::class);
+        
+        // Get all custom fields for tickets
+        $customFields = $customFieldsService->getFieldsByEntityType('ticket');
+        
+        if (empty($customFields)) {
+            return $tickets;
+        }
+
+        // Get custom field values for all tickets
+        $ticketIds = array_column($tickets, 'id');
+        $customFieldValues = [];
+        
+        foreach ($ticketIds as $ticketId) {
+            $fieldValues = $customFieldsService->getFieldValues('ticket', $ticketId);
+            $customFieldValues[$ticketId] = $fieldValues;
+        }
+
+        // Enhance each ticket with custom fields data
+        foreach ($tickets as &$ticket) {
+            $ticket['customFields'] = $customFieldValues[$ticket['id']] ?? [];
+        }
+
+        return $tickets;
     }
 }

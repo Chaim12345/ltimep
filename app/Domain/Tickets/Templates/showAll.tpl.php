@@ -31,6 +31,9 @@ $size = floor(100 / $numberofColumns);
 
 <?php $tpl->displaySubmodule('tickets-ticketHeader') ?>
 
+<!-- Include custom fields table CSS -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/components/custom-fields-table.css">
+
 <div class="maincontent">
 
     <?php $tpl->displaySubmodule('tickets-ticketBoardTabs') ?>
@@ -58,6 +61,92 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                     <?php $tpl->dispatchTplEvent('filters.afterRighthandSectionOpen'); ?>
 
                     <div id="tableButtons" style="display:inline-block"></div>
+                    
+                    <!-- Columns Menu for Custom Fields -->
+                    <div class="dropdown" style="display:inline-block; margin-left: 10px;">
+                        <button class="btn btn-default dropdown-toggle" type="button" id="columnsMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fa fa-columns"></i> Columns
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="columnsMenuButton" id="columnsMenu">
+                            <li class="nav-header border"><?= $tpl->__('label.show_columns') ?></li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="id-col" checked> <?= $tpl->__('label.id') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="title-col" checked> <?= $tpl->__('label.title') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="status-col" checked> <?= $tpl->__('label.todo_status') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="milestone-col" checked> <?= $tpl->__('label.milestone') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="effort-col" checked> <?= $tpl->__('label.effort') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="priority-col" checked> <?= $tpl->__('label.priority') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="user-col" checked> <?= $tpl->__('label.editor') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="sprint-col" checked> <?= $tpl->__('label.sprint') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="checkbox-inline" data-column="tags-col" checked> <?= $tpl->__('label.tags') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="duedate-col" checked> <?= $tpl->__('label.due_date') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="planned-hours-col" checked> <?= $tpl->__('label.planned_hours') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="remaining-hours-col" checked> <?= $tpl->__('label.estimated_hours_remaining') ?>
+                                </label>
+                            </li>
+                            <li class="dropdown-item">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" class="column-toggle" data-column="booked-hours-col" checked> <?= $tpl->__('label.booked_hours') ?>
+                                </label>
+                            </li>
+                            <?php if (isset($customFields) && count($customFields) > 0): ?>
+                                <li class="divider"></li>
+                                <li class="nav-header border"><?= $tpl->__('label.custom_fields') ?></li>
+                                <?php foreach ($customFields as $field): ?>
+                                    <li class="dropdown-item">
+                                        <label class="checkbox-inline">
+                                            <input type="checkbox" class="column-toggle custom-field-column" data-column="custom-field-<?= $field->id ?>" data-field-id="<?= $field->id ?>"> <?= $tpl->escape($field->label) ?>
+                                        </label>
+                                    </li>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
 
                     <?php $tpl->dispatchTplEvent('filters.beforeRighthandSectionClose'); ?>
 
@@ -112,18 +201,23 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                     <?php $tpl->dispatchTplEvent('allTicketsTable.beforeHeadRow', ['tickets' => $allTickets]); ?>
                     <tr>
                         <th class="id-col"><?= $tpl->__('label.id'); ?></th>
-                        <th style="max-width: 350px;"><?= $tpl->__('label.title'); ?></th>
+                        <th class="title-col" style="max-width: 350px;"><?= $tpl->__('label.title'); ?></th>
                         <th class="status-col"><?= $tpl->__('label.todo_status'); ?></th>
                         <th class="milestone-col"><?= $tpl->__('label.milestone'); ?></th>
                         <th class="effort-col"><?= $tpl->__('label.effort'); ?></th>
                         <th class="priority-col"><?= $tpl->__('label.priority'); ?></th>
-                        <th class="user-col"><?= $tpl->__('label.editor'); ?>.</th>
+                        <th class="user-col"><?= $tpl->__('label.editor'); ?></th>
                         <th class="sprint-col"><?= $tpl->__('label.sprint'); ?></th>
                         <th class="tags-col"><?= $tpl->__('label.tags'); ?></th>
                         <th class="duedate-col"><?= $tpl->__('label.due_date'); ?></th>
                         <th class="planned-hours-col"><?= $tpl->__('label.planned_hours'); ?></th>
                         <th class="remaining-hours-col"><?= $tpl->__('label.estimated_hours_remaining'); ?></th>
                         <th class="booked-hours-col"><?= $tpl->__('label.booked_hours'); ?></th>
+                        <?php if (isset($customFields) && count($customFields) > 0): ?>
+                            <?php foreach ($customFields as $field): ?>
+                                <th class="custom-field-<?= $field->id ?> custom-field-header" style="min-width: 120px;"><?= $tpl->escape($field->label); ?></th>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                         <th class="no-sort"></th>
                     </tr>
                     <?php $tpl->dispatchTplEvent('allTicketsTable.afterHeadRow', ['tickets' => $allTickets]); ?>
@@ -134,11 +228,11 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                     <?php foreach ($allTickets as $rowNum => $row) {?>
                         <tr style="height:1px;">
                             <?php $tpl->dispatchTplEvent('allTicketsTable.afterRowStart', ['rowNum' => $rowNum, 'tickets' => $allTickets]); ?>
-                            <td data-order="<?= $tpl->e($row['id']); ?>">
+                            <td class="id-col" data-order="<?= $tpl->e($row['id']); ?>">
                                 #<?= $tpl->e($row['id']); ?>
                             </td>
 
-                        <td data-order="<?= $tpl->e($row['headline']); ?>">
+                        <td class="title-col" data-order="<?= $tpl->e($row['headline']); ?>">
                             <?php if ($row['dependingTicketId'] > 0) { ?>
                                 <small><a href="#/tickets/showTicket/<?= $row['dependingTicketId'] ?>" preload="mouseover"><?= $tpl->escape($row['parentHeadline']) ?></a></small> //<br />
                             <?php } ?>
@@ -157,7 +251,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                     }
 
                         ?>
-                            <td data-order="<?= $name ?>">
+                            <td class="status-col" data-order="<?= $name ?>">
                                 <div class="dropdown ticketDropdown statusDropdown colorized show ">
                                     <a class="dropdown-toggle status <?= $class ?>  f-left" href="javascript:void(0);" role="button" id="statusDropdownMenuLink<?= $row['id']?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 
@@ -192,7 +286,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                             $milestoneHeadline = $tpl->__('label.no_milestone');
                         }?>
 
-                            <td data-order="<?= $milestoneHeadline?>">
+                            <td class="milestone-col" data-order="<?= $milestoneHeadline?>">
                                 <div class="dropdown ticketDropdown milestoneDropdown colorized show">
                                     <a style="background-color:<?= $tpl->escape($row['milestoneColor'])?>" class="dropdown-toggle label-default milestone  f-left" href="javascript:void(0);" role="button" id="milestoneDropdownMenuLink<?= $row['id']?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                 <span class="text"><?= $milestoneHeadline?></span>
@@ -210,7 +304,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                     </ul>
                                 </div>
                             </td>
-                            <td  data-order="<?= $row['storypoints'] ? $efforts[''.$row['storypoints'].''] ?? '?' : $tpl->__('label.story_points_unkown'); ?>">
+                            <td class="effort-col" data-order="<?= $row['storypoints'] ? $efforts[''.$row['storypoints'].''] ?? '?' : $tpl->__('label.story_points_unkown'); ?>">
                                 <div class="dropdown ticketDropdown effortDropdown show">
                                     <a class="dropdown-toggle label-default effort  f-left" href="javascript:void(0);" role="button" id="effortDropdownMenuLink<?= $row['id']?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                 <span class="text"><?php
@@ -233,7 +327,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                 </div>
                             </td>
 
-                            <td  data-order="<?php
+                            <td class="priority-col" data-order="<?php
                             if ($row['priority'] != '' && $row['priority'] > 0) {
                                 echo $priorities[$row['priority']] ?? $tpl->__('label.priority_unkown');
                             } else {
@@ -260,7 +354,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                     </ul>
                                 </div>
                             </td>
-                            <td data-order="<?= $row['editorFirstname'] != '' ? $tpl->escape($row['editorFirstname']) : $tpl->__('dropdown.not_assigned')?>">
+                            <td class="user-col" data-order="<?= $row['editorFirstname'] != '' ? $tpl->escape($row['editorFirstname']) : $tpl->__('dropdown.not_assigned')?>">
                                 <div class="dropdown ticketDropdown userDropdown noBg show f-left">
                                     <a class="dropdown-toggle" href="javascript:void(0);" role="button" id="userDropdownMenuLink<?= $row['id']?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                 <span class="text">
@@ -293,7 +387,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                 $sprintHeadline = $tpl->__('label.not_assigned_to_sprint');
                             }?>
 
-                            <td  data-order="<?= $sprintHeadline?>">
+                            <td class="sprint-col" data-order="<?= $sprintHeadline?>">
 
                                 <div class="dropdown ticketDropdown sprintDropdown show">
                                     <a class="dropdown-toggle label-default sprint f-left" href="javascript:void(0);" role="button" id="sprintDropdownMenuLink<?= $row['id']?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -314,7 +408,7 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                 </div>
                             </td>
 
-                            <td data-order="<?= $row['tags'] ?>">
+                            <td class="tags-col" data-order="<?= $row['tags'] ?>">
                                 <?php if ($row['tags'] != '') {?>
                                     <?php $tagsArray = explode(',', $row['tags']); ?>
                                     <div class='tagsinput readonly'>
@@ -337,17 +431,17 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                 $date = $date->format($tpl->__('language.dateformat'));
                             }
                         ?>
-                            <td data-order="<?= $row['dateToFinish'] ?>" >
+                            <td class="duedate-col" data-order="<?= $row['dateToFinish'] ?>" >
                                 <input type="text" title="<?php echo $tpl->__('label.due'); ?>" value="<?php echo $date ?>" class="quickDueDates secretInput" data-id="<?php echo $row['id']; ?>" name="date" />
                             </td>
-                            <td data-order="<?= $tpl->e($row['planHours']); ?>">
+                            <td class="planned-hours-col" data-order="<?= $tpl->e($row['planHours']); ?>">
                                 <input type="text" value="<?= $tpl->e($row['planHours']); ?>" name="planHours" class="small-input secretInput" onchange="leantime.ticketsController.updatePlannedHours(this, '<?= $row['id']?>'); jQuery(this).parent().attr('data-order',jQuery(this).val());" />
                             </td>
-                            <td data-order="<?= $tpl->e($row['hourRemaining']); ?>">
+                            <td class="remaining-hours-col" data-order="<?= $tpl->e($row['hourRemaining']); ?>">
                                 <input type="text" value="<?= $tpl->e($row['hourRemaining']); ?>" name="remainingHours" class="small-input secretInput" onchange="leantime.ticketsController.updateRemainingHours(this, '<?= $row['id']?>');" />
                             </td>
 
-                            <td data-order="<?php if ($row['bookedHours'] === null || $row['bookedHours'] == '') {
+                            <td class="booked-hours-col" data-order="<?php if ($row['bookedHours'] === null || $row['bookedHours'] == '') {
                                 echo '0';
                             } else {
                                 echo $row['bookedHours'];
@@ -359,6 +453,37 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                                     echo $row['bookedHours'];
                                 }?>
                             </td>
+                            <?php if (isset($customFields) && count($customFields) > 0): ?>
+                                <?php foreach ($customFields as $field): ?>
+                                    <?php
+                                    // Get custom field value for this ticket
+                                    $fieldValue = '';
+                                    if (isset($row['customFields']) && isset($row['customFields'][$field->id])) {
+                                        $fieldValue = $row['customFields'][$field->id];
+                                    }
+                                    ?>
+                                    <td class="custom-field-<?= $field->id ?> custom-field-cell" data-order="<?= $tpl->escape($fieldValue) ?>">
+                                        <?php if ($field->type === 'select' && !empty($field->options)): ?>
+                                            <?php
+                                            $options = json_decode($field->options, true);
+                                            $displayValue = $fieldValue;
+                                            if (isset($options[$fieldValue])) {
+                                                $displayValue = $options[$fieldValue];
+                                            }
+                                            ?>
+                                            <span class="custom-field-value"><?= $tpl->escape($displayValue) ?></span>
+                                        <?php elseif ($field->type === 'checkbox'): ?>
+                                            <span class="custom-field-value">
+                                                <i class="fa fa-<?= $fieldValue ? 'check-square' : 'square-o' ?>" style="color: <?= $fieldValue ? '#48bb78' : '#a0aec0' ?>;"></i>
+                                            </span>
+                                        <?php elseif ($field->type === 'date'): ?>
+                                            <span class="custom-field-value"><?= $fieldValue ? date($tpl->__('language.dateformat'), strtotime($fieldValue)) : '' ?></span>
+                                        <?php else: ?>
+                                            <span class="custom-field-value"><?= $tpl->escape($fieldValue) ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                             <td>
                                 <?php echo app('blade.compiler')::render('@include("tickets::partials.ticketsubmenu", [
                                                                                         "ticket" => $ticket,
@@ -374,7 +499,9 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
                 </tbody>
                 <?php $tpl->dispatchTplEvent('allTicketsTable.afterBody', ['tickets' => $allTickets]); ?>
                     <tfoot align="right">
-                        <tr><td colspan="9"></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr>
+                            <td colspan="<?= 13 + (isset($customFields) ? count($customFields) : 0) ?>"></td>
+                        </tr>
                     </tfoot>
 
                 </table>
@@ -414,8 +541,62 @@ $tpl->dispatchTplEvent('filters.beforeLefthandSectionClose');
 
         leantime.ticketsController.initTicketsTable("<?= $searchCriteria['groupBy'] ?>");
 
+        // Initialize columns menu functionality
+        initColumnsMenu();
+
         <?php $tpl->dispatchTplEvent('scripts.beforeClose'); ?>
 
     });
+
+    // Columns menu functionality
+    function initColumnsMenu() {
+        // Handle column toggle checkboxes
+        jQuery('.column-toggle').on('change', function() {
+            var columnClass = jQuery(this).data('column');
+            var isChecked = jQuery(this).is(':checked');
+            
+            if (isChecked) {
+                jQuery('.' + columnClass).show();
+            } else {
+                jQuery('.' + columnClass).hide();
+            }
+            
+            // Save column preferences to localStorage
+            saveColumnPreferences();
+        });
+        
+        // Load saved column preferences
+        loadColumnPreferences();
+    }
+    
+    function saveColumnPreferences() {
+        var preferences = {};
+        jQuery('.column-toggle').each(function() {
+            var columnClass = jQuery(this).data('column');
+            preferences[columnClass] = jQuery(this).is(':checked');
+        });
+        localStorage.setItem('leantime_table_columns', JSON.stringify(preferences));
+    }
+    
+    function loadColumnPreferences() {
+        var preferences = localStorage.getItem('leantime_table_columns');
+        if (preferences) {
+            preferences = JSON.parse(preferences);
+            jQuery('.column-toggle').each(function() {
+                var columnClass = jQuery(this).data('column');
+                if (preferences.hasOwnProperty(columnClass)) {
+                    var isChecked = preferences[columnClass];
+                    jQuery(this).prop('checked', isChecked);
+                    
+                    // Apply visibility
+                    if (isChecked) {
+                        jQuery('.' + columnClass).show();
+                    } else {
+                        jQuery('.' + columnClass).hide();
+                    }
+                }
+            });
+        }
+    }
 
 </script>
