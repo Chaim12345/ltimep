@@ -131,6 +131,52 @@ $ticketTypes = $tpl->get('ticketTypes');
                               class="complexEditor"><?php echo $ticket->description !== null ? htmlentities($ticket->description) : ''; ?></textarea><br/>
                 </div>
                 <input type="hidden" name="acceptanceCriteria" value=""/>
+                
+                <!-- Custom Fields Section -->
+                <?php 
+                // Custom Fields Section
+                $customFieldsService = app()->make(\Leantime\Domain\Customfields\Services\Customfields::class);
+                $entityFields = $customFieldsService->getFieldsByEntityType('ticket');
+                $fieldValues = $customFieldsService->getFieldValues('ticket', $ticket->id);
+
+                if (!empty($entityFields)) {
+                    echo '<div class="custom-fields-section" style="margin-top: 20px;">';
+                    echo '<h4 style="margin-bottom: 15px; border-bottom: 1px solid var(--main-border-color, #ddd); padding-bottom: 5px; color: var(--main-titles, #333);">Custom Fields</h4>';
+                    foreach ($entityFields as $field) {
+                        $fieldId = $field->id;
+                        $fieldName = 'customFields[' . $fieldId . ']';
+                        $fieldValue = $fieldValues[$fieldId] ?? ($field->default_value ?? '');
+                        ?>
+                        <div class="form-group tw-flex tw-w-3/5">
+                            <label class="control-label tw-mx-m tw-w-[100px]"><?= $tpl->escape($field->label) ?></label>
+                            <div class="">
+                                <?php if ($field->field_type === 'text' || $field->field_type === 'email' || $field->field_type === 'url' || $field->field_type === 'number') { ?>
+                                    <input type="<?= $field->field_type ?>" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" placeholder="<?= $tpl->escape($field->placeholder) ?>" <?= $field->required ? 'required' : '' ?> class="form-control" />
+                                <?php } elseif ($field->field_type === 'textarea') { ?>
+                                    <textarea name="<?= $fieldName ?>" placeholder="<?= $tpl->escape($field->placeholder) ?>" <?= $field->required ? 'required' : '' ?> class="form-control"><?= $tpl->escape($fieldValue) ?></textarea>
+                                <?php } elseif ($field->field_type === 'select' || $field->field_type === 'radio') { ?>
+                                    <select name="<?= $fieldName ?>" <?= $field->required ? 'required' : '' ?> class="form-control">
+                                        <option value="">-- Select --</option>
+                                        <?php foreach ($field->options as $option) { ?>
+                                            <option value="<?= $tpl->escape($option) ?>" <?= ($fieldValue == $option) ? 'selected' : '' ?>><?= $tpl->escape($option) ?></option>
+                                        <?php } ?>
+                                    </select>
+                                <?php } elseif ($field->field_type === 'checkbox') { ?>
+                                    <?php foreach ($field->options as $option) { ?>
+                                        <input type="checkbox" name="<?= $fieldName ?>[]" value="<?= $tpl->escape($option) ?>" <?= (is_array($fieldValue) && in_array($option, $fieldValue)) ? 'checked' : '' ?> /> <?= $tpl->escape($option) ?><br />
+                                    <?php } ?>
+                                <?php } elseif ($field->field_type === 'date') { ?>
+                                    <input type="date" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" <?= $field->required ? 'required' : '' ?> class="form-control" />
+                                <?php } elseif ($field->field_type === 'datetime') { ?>
+                                    <input type="datetime-local" name="<?= $fieldName ?>" value="<?= $tpl->escape($fieldValue) ?>" <?= $field->required ? 'required' : '' ?> class="form-control" />
+                                <?php } ?>
+                            </div>
+                        </div>
+                        <?php
+                    }
+                    echo '</div>';
+                }
+                ?>
 
             </div>
         </div>

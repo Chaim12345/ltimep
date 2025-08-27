@@ -14,6 +14,7 @@ use Leantime\Domain\Sprints\Services\Sprints as SprintService;
 use Leantime\Domain\Tickets\Services\Tickets as TicketService;
 use Leantime\Domain\Timesheets\Services\Timesheets as TimesheetService;
 use Leantime\Domain\Users\Services\Users as UserService;
+use Leantime\Domain\Customfields\Services\Customfields;
 use Symfony\Component\HttpFoundation\Response;
 
 class ShowTicket extends Controller
@@ -31,6 +32,8 @@ class ShowTicket extends Controller
     private TimesheetService $timesheetService;
 
     private UserService $userService;
+    
+    private Customfields $customfieldsService;
 
     public function init(
         ProjectService $projectService,
@@ -39,7 +42,8 @@ class ShowTicket extends Controller
         FileService $fileService,
         CommentService $commentService,
         TimesheetService $timesheetService,
-        UserService $userService
+        UserService $userService,
+        Customfields $customfieldsService
     ): void {
         $this->projectService = $projectService;
         $this->ticketService = $ticketService;
@@ -48,6 +52,7 @@ class ShowTicket extends Controller
         $this->commentService = $commentService;
         $this->timesheetService = $timesheetService;
         $this->userService = $userService;
+        $this->customfieldsService = $customfieldsService;
 
         if (session()->exists('lastPage') === false) {
             session(['lastPage' => BASE_URL.'/tickets/showKanban']);
@@ -235,6 +240,11 @@ class ShowTicket extends Controller
             $params['timeTo'] = format(value: $params['timeTo'] ?? '', fromFormat: FromFormat::User24hTime)->userTime24toUserTime();
 
             $result = $this->ticketService->updateTicket($params);
+            
+            // Save custom field values
+            if ($result === true && isset($params['customFields'])) {
+                $this->customfieldsService->saveFieldValues('ticket', $id, $params['customFields']);
+            }
 
             if ($result === true) {
                 $this->tpl->setNotification($this->language->__('notifications.ticket_saved'), 'success');
