@@ -289,21 +289,30 @@ class ShowTicket extends Controller
                 }
                 $this->tpl->setNotification('Custom field added to ticket!', 'success');
             }
+
+            // Handle adding existing fields to this ticket
+            if ($result === true && isset($params['addExistingFields']) && is_array($params['addExistingFields'])) {
+                $addedCount = 0;
+                foreach ($params['addExistingFields'] as $fieldId) {
+                    if ($this->customfieldsService->addFieldToEntity('ticket', $id, $fieldId)) {
+                        $addedCount++;
+                    }
+                }
+                if ($addedCount > 0) {
+                    $this->tpl->setNotification($addedCount . ' custom field(s) added to ticket!', 'success');
+                }
+            }
             
             // Handle removing fields from this ticket
             if ($result === true && isset($params['removeFields']) && is_array($params['removeFields'])) {
-                $db = app()->make(\Leantime\Core\Db\Db::class);
+                $removedCount = 0;
                 foreach ($params['removeFields'] as $fieldId) {
-                    // Delete the field value from database
-                    $sql = "DELETE FROM zp_custom_field_values 
-                           WHERE field_id = :field_id 
-                           AND entity_id = :entity_id 
-                           AND entity_type = :entity_type";
-                    $stmn = $db->database->prepare($sql);
-                    $stmn->bindValue(':field_id', $fieldId, \PDO::PARAM_INT);
-                    $stmn->bindValue(':entity_id', $id, \PDO::PARAM_INT);
-                    $stmn->bindValue(':entity_type', 'ticket', \PDO::PARAM_STR);
-                    $stmn->execute();
+                    if ($this->customfieldsService->removeFieldFromEntity('ticket', $id, $fieldId)) {
+                        $removedCount++;
+                    }
+                }
+                if ($removedCount > 0) {
+                    $this->tpl->setNotification($removedCount . ' custom field(s) removed from ticket!', 'success');
                 }
             }
 

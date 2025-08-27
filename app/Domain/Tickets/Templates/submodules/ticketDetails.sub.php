@@ -138,6 +138,7 @@ $ticketTypes = $tpl->get('ticketTypes');
                 $customFieldsService = app()->make(\Leantime\Domain\Customfields\Services\Customfields::class);
                 $entityFields = $customFieldsService->getFieldsByEntity('ticket', $ticket->id);
                 $fieldValues = $customFieldsService->getFieldValues('ticket', $ticket->id);
+                $availableFields = $customFieldsService->getAvailableFieldsForEntity('ticket', $ticket->id);
 
                 // Always show custom fields section with modern design
                 echo '<div class="custom-fields-section" style="margin-top: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">';
@@ -148,11 +149,61 @@ $ticketTypes = $tpl->get('ticketTypes');
                 echo '<p style="margin: 0; color: #718096; font-size: 13px; margin-top: 4px;">Add custom data to track anything</p>';
                 echo '</div>';
                 
+                echo '<div style="display: flex; gap: 10px;">';
+                
+                // Add Existing Field Button (only show if there are available fields)
+                if (!empty($availableFields)) {
+                    echo '<button type="button" class="add-existing-field-btn" onclick="showAddExistingFieldInterface()" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 4px 8px rgba(0,0,0,0.2)\';" onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 4px rgba(0,0,0,0.1)\';">';
+                    echo '<i class="fa fa-plus-circle" style="margin-right: 6px;"></i>Add Existing';
+                    echo '</button>';
+                }
+                
                 // Beautiful add field button with hover effect
                 echo '<button type="button" class="add-field-btn" onclick="showAddFieldInterface()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" onmouseover="this.style.transform=\'translateY(-2px)\'; this.style.boxShadow=\'0 4px 8px rgba(0,0,0,0.2)\';" onmouseout="this.style.transform=\'translateY(0)\'; this.style.boxShadow=\'0 2px 4px rgba(0,0,0,0.1)\';">';
-                echo '<i class="fa fa-plus" style="margin-right: 6px;"></i>Add Field';
+                echo '<i class="fa fa-plus" style="margin-right: 6px;"></i>Add New';
                 echo '</button>';
                 echo '</div>';
+                echo '</div>';
+
+                // Add Existing Field Interface
+                if (!empty($availableFields)) {
+                    echo '<div id="addExistingFieldInterface" style="display: none; background: linear-gradient(to right, #f0fff4, #e6fffa); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #9ae6b4; position: relative;">';
+                    echo '<button type="button" onclick="cancelAddExistingField()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #68d391; font-size: 20px; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s;" onmouseover="this.style.background=\'#f0fff4\'; this.style.color=\'#38a169\';" onmouseout="this.style.background=\'none\'; this.style.color=\'#68d391\';">';
+                    echo '<i class="fa fa-times"></i>';
+                    echo '</button>';
+                    
+                    echo '<h5 style="color: #2f855a; font-size: 16px; font-weight: 600; margin-bottom: 16px;">Add Existing Custom Fields</h5>';
+                    echo '<p style="color: #4a5568; font-size: 14px; margin-bottom: 16px;">Select from available custom fields to add to this ticket:</p>';
+                    
+                    echo '<div class="available-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 20px;">';
+                    foreach ($availableFields as $field) {
+                        $fieldId = is_array($field) ? $field['id'] : $field->id;
+                        $fieldLabel = is_array($field) ? $field['label'] : $field->label;
+                        $fieldType = is_array($field) ? $field['field_type'] : $field->field_type;
+                        $fieldDesc = is_array($field) ? ($field['description'] ?? '') : ($field->description ?? '');
+                        
+                        echo '<div class="available-field-item" style="background: white; border: 1px solid #c6f6d5; border-radius: 8px; padding: 16px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor=\'#68d391\'; this.style.boxShadow=\'0 2px 8px rgba(0,0,0,0.1)\';" onmouseout="this.style.borderColor=\'#c6f6d5\'; this.style.boxShadow=\'none\';" onclick="selectExistingField(' . $fieldId . ')">';
+                        echo '<div style="display: flex; align-items: center; gap: 12px;">';
+                        echo '<input type="checkbox" id="field_' . $fieldId . '" name="addExistingFields[]" value="' . $fieldId . '" style="margin: 0;">';
+                        echo '<div style="flex: 1;">';
+                        echo '<div style="font-weight: 600; color: #2d3748; margin-bottom: 4px;">' . htmlspecialchars($fieldLabel) . '</div>';
+                        echo '<div style="font-size: 12px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px;">' . ucfirst($fieldType) . '</div>';
+                        if ($fieldDesc) {
+                            echo '<div style="font-size: 12px; color: #a0aec0; margin-top: 4px;">' . htmlspecialchars($fieldDesc) . '</div>';
+                        }
+                        echo '</div>';
+                        echo '</div>';
+                        echo '</div>';
+                    }
+                    echo '</div>';
+                    
+                    echo '<div style="text-align: right;">';
+                    echo '<button type="button" onclick="addSelectedExistingFields()" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; border: none; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.transform=\'scale(1.05)\';" onmouseout="this.style.transform=\'scale(1)\';">';
+                    echo '<i class="fa fa-check" style="margin-right: 6px;"></i>Add Selected Fields';
+                    echo '</button>';
+                    echo '</div>';
+                    echo '</div>';
+                }
                 
                 // Beautiful new field interface with animations
                 echo '<div id="newFieldInterface" style="display: none; background: linear-gradient(to right, #f7fafc, #edf2f7); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e2e8f0; position: relative;">';
@@ -557,7 +608,16 @@ $ticketTypes = $tpl->get('ticketTypes');
         // Select text type by default
         selectFieldType('text');
     }
-    
+
+    window.showAddExistingFieldInterface = function() {
+        jQuery('#addExistingFieldInterface').slideDown(300);
+        // No default selection for existing fields
+    }
+
+    window.cancelAddExistingField = function() {
+        jQuery('#addExistingFieldInterface').slideUp();
+    }
+
     window.selectFieldType = function(type) {
         // Update visual selection
         jQuery('.field-type-option').each(function() {
@@ -697,6 +757,83 @@ $ticketTypes = $tpl->get('ticketTypes');
         jQuery('#newFieldInterface').slideUp(300, function() {
             cancelNewField();
         });
+    }
+
+    window.selectExistingField = function(fieldId) {
+        // Get the field data from the available fields
+        var $fieldItem = jQuery('#field_' + fieldId).closest('.available-field-item');
+        var fieldLabel = $fieldItem.find('div:last-child div:first-child').text();
+        var fieldType = $fieldItem.find('div:last-child div:nth-child(2)').text().toLowerCase();
+        
+        // Create the field HTML based on the field type
+        var fieldHtml = '<div class="form-group custom-field-row" data-field-id="' + fieldId + '" style="display: flex; align-items: center; margin-bottom: 12px; padding: 14px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; transition: all 0.2s;">';
+        fieldHtml += '<label style="min-width: 160px; margin: 0; font-size: 14px; color: #4a5568; font-weight: 500;">' + escapeHtml(fieldLabel) + '</label>';
+        fieldHtml += '<div style="flex: 1; margin-left: 20px;">';
+        
+        if (fieldType === 'date') {
+            fieldHtml += '<input type="date" name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
+        } else if (fieldType === 'textarea') {
+            fieldHtml += '<textarea name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;"></textarea>';
+        } else if (fieldType === 'select') {
+            fieldHtml += '<select name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
+            fieldHtml += '<option value="">-- Select --</option>';
+            fieldHtml += '</select>';
+        } else if (fieldType === 'checkbox') {
+            fieldHtml += '<input type="checkbox" name="customFields[' + fieldId + '][]" class="form-control" style="font-size: 13px;">';
+        } else {
+            fieldHtml += '<input type="text" name="customFields[' + fieldId + ']" class="form-control" style="font-size: 13px;">';
+        }
+        
+        fieldHtml += '</div>';
+        fieldHtml += '<button type="button" class="btn-remove-field" onclick="removeField(\'' + fieldId + '\')" style="margin-left: 12px; background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s;" title="Remove field"><i class="fa fa-trash"></i></button>';
+        fieldHtml += '</div>';
+
+        // Remove the empty state if it exists
+        jQuery('.empty-state').fadeOut(200, function() {
+            jQuery(this).remove();
+        });
+
+        // Add the field before the new field interface with animation
+        var $newField = jQuery(fieldHtml);
+        jQuery('#newFieldInterface').before($newField);
+
+        // Animate the field appearance
+        $newField.css('display', 'flex').hide().fadeIn(300);
+
+        // Add hover effects
+        $newField.hover(
+            function() {
+                jQuery(this).css({'box-shadow': '0 2px 8px rgba(0,0,0,0.08)', 'border-color': '#cbd5e0'});
+            },
+            function() {
+                jQuery(this).css({'box-shadow': 'none', 'border-color': '#e2e8f0'});
+            }
+        );
+
+        // Clear and hide the interface with animation
+        jQuery('#addExistingFieldInterface').slideUp(300, function() {
+            cancelAddExistingField();
+        });
+    }
+
+    window.addSelectedExistingFields = function() {
+        var selectedFields = jQuery('#addExistingFieldInterface .available-field-item input:checked').map(function() {
+            return jQuery(this).val();
+        }).get();
+
+        if (selectedFields.length === 0) {
+            alert('Please select at least one field to add.');
+            return;
+        }
+
+        jQuery('#addExistingFieldInterface').slideUp(300);
+
+        var form = jQuery('form.formModal');
+        jQuery.each(selectedFields, function(index, fieldId) {
+            form.append('<input type="hidden" name="addExistingFields[]" value="' + fieldId + '">');
+        });
+
+        jQuery('.saveTicketBtn').click();
     }
     
     window.escapeHtml = function(text) {
