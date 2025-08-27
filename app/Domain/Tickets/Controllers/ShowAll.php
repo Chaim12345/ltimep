@@ -47,6 +47,10 @@ class ShowAll extends Controller
     public function get($params): Response
     {
         $template_assignments = $this->ticketService->getTicketTemplateAssignments($params);
+        
+        // Set empty custom fields for now to test basic functionality
+        $template_assignments['customFields'] = [];
+        
         array_map([$this->tpl, 'assign'], array_keys($template_assignments), array_values($template_assignments));
 
         return $this->tpl->display('tickets.showAll');
